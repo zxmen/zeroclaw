@@ -569,7 +569,7 @@ impl Agent {
         Agent::builder()
             .provider(provider)
             .tools(tools)
-            .memory(memory)
+            .memory(memory.clone())
             .observer(observer)
             .response_cache(response_cache)
             .tool_dispatcher(tool_dispatcher)
@@ -600,6 +600,11 @@ impl Agent {
                 let mut runner = crate::hooks::HookRunner::new();
                 if config.hooks.builtin.command_logger {
                     runner.register(Box::new(crate::hooks::builtin::CommandLoggerHook::new()));
+                }
+                if config.hooks.builtin.learning {
+                    runner.register(Box::new(crate::hooks::builtin::LearningHook::new(
+                        memory.clone(),
+                    )));
                 }
                 if config.hooks.builtin.webhook_audit.enabled {
                     runner.register(Box::new(crate::hooks::builtin::WebhookAuditHook::new(
